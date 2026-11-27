@@ -2,40 +2,46 @@ import { create } from "zustand";
 import { supabase } from "../supabase/supabase.config";
 
 export const useAuthStore = create((set) => ({
-  credenciales: null,
-  setCredenciales: (p) => set({ credenciales: p }),
-  crearUserYLogin: async (p) => {
-    const { data } = await supabase.auth.signUp({
-      email: p.email,
-      password: p.password,
+  userAuth: null,
+  setUserAuth: (p) => set({ userAuth: p }),
+  loginGoogle: async () => {
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin,
+      },
     });
-    return data.user;
   },
   cerrarSesion: async () => {
     await supabase.auth.signOut();
   },
 }));
 
-export const useSubcription = create((set) => {
-  // Inicia el estado
-  const store = {
-    user: null,
-    setUser: (user) => set({ user }),
-  };
-  // Listener(oyente) que se ejecuta una vez cuando se importa el store
-  supabase.auth.getSession().then(({ data: { session } }) => {
-    if (session?.user) {
-      set({ user: session.user });
-      console.log("user", session.user);
-    }
-  });
-  supabase.auth.onAuthStateChange((_event, session) => {
-    if (session?.user) {
-      set({ user: session.user });
-      console.log("user", session.user);
-    } else {
-      set({ user: null });
-    }
-  });
-  return store;
-});
+export const useSubcription = create((set, get) => ({
+  user: null,
+  isReady: false, // false mientras init() no haya resuelto
+  authSub: null,
+
+  setUser: (user) => set({ user }),
+
+  init: async () => {
+    if (get().authSub) return;
+
+    const { data: { session } } = await supabase.auth.getSession();
+    set({ user: session?.user ?? null, isReady: true });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        set({ user: session?.user ?? null });
+      }
+    );
+
+    set({ authSub: subscription });
+  },
+
+  destroy: () => {
+    const sub = get().authSub;
+    if (sub) sub.unsubscribe();
+    set({ authSub: null });
+  },
+}));

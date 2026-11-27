@@ -1,33 +1,37 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { HomePage } from "../pages/HomePage";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { MainLayout } from "../layouts/MainLayout";
-import { LoginPage } from "../pages/LoginPage";
+import { LoginPage } from "../features/login/pages/LoginPage";
 import { ProtectedRoute } from "../hooks/ProtectedRoute";
-import { MiPerfilPage } from "../pages/MiPerfilPage";
+import { ProductosPage } from "../features/productos/pages/ProductosPage";
+import { ProductoDetallePage } from "../features/productos/pages/ProductoDetallePage";
+import { RetirosPage } from "../features/retiros/pages/RetirosPage";
+import { UsuariosPage } from "../features/usuarios/pages/UsuariosPage";
+
+const router = createBrowserRouter([
+  {
+    path: "/login",
+    element: (
+      <ProtectedRoute authenticated={false}>
+        <LoginPage />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/",
+    element: (
+      <ProtectedRoute authenticated={true}>
+        <MainLayout />
+      </ProtectedRoute>
+    ),
+    children: [
+      { index: true, element: <ProductosPage /> },
+      { path: "productos/:hash", element: <ProductoDetallePage /> },
+      { path: "retiros", element: <RetirosPage /> },
+      { path: "usuarios", element: <UsuariosPage /> },
+    ],
+  },
+]);
+
 export function MyRoutes() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path="/login"
-          element={
-            <ProtectedRoute authenticated={false}>
-              <LoginPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute authenticated={true}>
-              <MainLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<HomePage />} />
-           <Route path="/mi-perfil" element={<MiPerfilPage />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
-  );
+  return <RouterProvider router={router} />;
 }

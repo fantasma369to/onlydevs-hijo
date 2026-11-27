@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --color-primary: #00a6f4;
-  --color-bg-dark: #171717;
+  --color-primary: #f97316;
+  --color-bg-dark: #0a0a0a;
+  --color-surface-dark: #111111;
+}
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900 dark:bg-[#0a0a0a] dark:text-white transition-colors duration-200;
+  }
 }

@@ -30,13 +30,13 @@ export const PublicacionCard = ({ item }) => {
         </div>
       </div>
       <div className="mt-3">
-        <p className="mb-2">{item?.descripcion} </p>
+        <p className="mb-2">{item?.titulo} </p>
         <div>
-          {item?.url !== "-" &&
+          {item?.foto !== "-" &&
             (item?.type === "imagen" ? (
-              <PostImageFrame src={item?.url} />
+              <PostImageFrame src={item?.foto} />
             ) : (
-              <PostVideoFrame src={item?.url} />
+              <PostVideoFrame src={item?.foto} />
             ))}
         </div>
         <div className="flex justify-between mt-4">
