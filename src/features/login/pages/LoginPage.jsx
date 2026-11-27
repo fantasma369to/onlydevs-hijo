@@ -70,6 +70,7 @@ export const LoginPage = () => {
 
           {/* Orb naranja sutil */}
           <div
+          
             className="absolute pointer-events-none rounded-full"
             style={{
               width: 500, height: 500,
